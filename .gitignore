@@ -28,4 +28,4 @@ dist-ssr
 !.env.example
 
 # Project backup
-.git.zip
+.git.zips

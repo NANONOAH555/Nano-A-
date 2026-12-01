@@ -68,27 +68,28 @@ export default function App() {
       : `You are Nano AI, a helpful, intelligent and friendly assistant. Always reply in ${languageName}.`;
 
     try {
-      const response = await fetch("/ollama/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "qwen2.5:1.5b",
-          stream: false,
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...updated.map((item) => ({ role: item.role, content: item.content })),
-          ],
-        }),
-      });
+     const response = await fetch("/api/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    messages: [
+      { role: "user", content: systemPrompt },
+      ...updated.map((item) => ({
+        role: item.role,
+        content: item.content,
+      })),
+    ],
+  }),
+});
 
-      if (!response.ok) {
-        const detail = await response.text();
-        throw new Error(`Ollama hata kodu: ${response.status}. ${detail.slice(0, 180)}`);
-      }
+const aiResult = await response.json();
 
-      const data = await response.json();
-      const answer = data.message?.content || "Yanıt alınamadı.";
-      setMessages([...updated, { role: "assistant", content: answer }]);
+if (!response.ok) {
+  throw new Error(aiResult.error || "Nano AI bağlantı hatası");
+}
+
+const answer = aiResult.message?.content || "Yanıt alınamadı.";
+setMessages([...updated, { role: "assistant", content: answer }]);
     } catch (err) {
       setError(
         err.message.includes("Failed to fetch")
